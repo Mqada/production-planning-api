@@ -1,3 +1,20 @@
 spring:
   application:
     name: production-planning-api
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/production_planning}
+    username: ${SPRING_DATASOURCE_USERNAME:production_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:production_password}
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    open-in-view: false
+
+  flyway:
+    enabled: true
+
+server:
+  port: 8080

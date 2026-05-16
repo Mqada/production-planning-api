@@ -1,9 +1,33 @@
 services:
-  postgres:
-    image: 'postgres:latest'
-    environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+  app:
+    build: .
+    container_name: production_planning_api
     ports:
-      - '5432'
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/production_planning
+      SPRING_DATASOURCE_USERNAME: production_user
+      SPRING_DATASOURCE_PASSWORD: production_password
+
+  postgres:
+    image: postgres:16
+    container_name: production_planning_postgres
+    environment:
+      POSTGRES_DB: production_planning
+      POSTGRES_USER: production_user
+      POSTGRES_PASSWORD: production_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - production_planning_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U production_user -d production_planning"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  production_planning_data:
